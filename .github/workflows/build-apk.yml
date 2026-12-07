@@ -75,7 +75,7 @@ jobs:
         id: apk
         run: |
           VERSION=$(grep -m1 'versionName' android/app/build.gradle | sed -E 's/.*"(.*)".*/\1/')
-          OUT="WebOS-Remote-v$VERSION.apk"
+          OUT="lg-remote-${VERSION}-android.apk"
           cp android/app/build/outputs/apk/release/app-release.apk "$OUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "file=$OUT" >> "$GITHUB_OUTPUT"
@@ -83,7 +83,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: WebOS-Remote-APK
+          name: LG-Remote-APK
           path: ${{ steps.apk.outputs.file }}
           retention-days: 30
 
@@ -105,5 +105,5 @@ jobs:
             gh release upload "$TAG" "$FILE" --clobber
             gh release edit "$TAG" --notes-file notes.md
           else
-            gh release create "$TAG" "$FILE" --title "WebOS Remote $VERSION" --notes-file notes.md --target "$GITHUB_SHA"
+            gh release create "$TAG" "$FILE" --title "LG Remote $VERSION" --notes-file notes.md --target "$GITHUB_SHA"
           fi
