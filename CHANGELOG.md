@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.4
+- Light theme: text you type in boxes (like the TV's IP address) is now clearly visible. Colours also switch everywhere straight away when you change the theme
+
 ## 3.3
 - If your router gives the TV a new address, the app now finds the TV again by itself. No need to remove and add the TV again
 
