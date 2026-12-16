@@ -192,17 +192,17 @@ fun RemoteScreen() {
         }
 
         Spacer(Modifier.height(14.dp))
-        DPad(size = 236.dp)
+        DPad(size = 226.dp)
         Spacer(Modifier.height(12.dp))
 
         // Back / Home / Exit
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            LabeledKey(Icons.AutoMirrored.Filled.ArrowBack, "Back") { TvManager.button("BACK") }
-            LabeledKey(Icons.Filled.Home, "Home") { TvManager.button("HOME") }
-            LabeledKey(Icons.Filled.Close, "Exit") { TvManager.button("EXIT") }
+            IconKey(Icons.AutoMirrored.Filled.ArrowBack, "Back", { TvManager.button("BACK") })
+            IconKey(Icons.Filled.Home, "Home", { TvManager.button("HOME") })
+            IconKey(Icons.Filled.Close, "Exit", { TvManager.button("EXIT") })
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(12.dp))
 
         // Media
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -213,7 +213,8 @@ fun RemoteScreen() {
             IconKey(Icons.Filled.FastForward, "Fast forward", { TvManager.button("FASTFORWARD") }, size = 52.dp)
         }
 
-        Spacer(Modifier.height(18.dp))
+        // Extra gap so the colour keys start just below the screen edge instead of half-showing.
+        Spacer(Modifier.height(28.dp))
 
         // Colour keys
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -384,15 +385,6 @@ private fun Rocker(
             onDown, Modifier.fillMaxWidth().weight(1f),
             label = downLabel, shape = RoundedCornerShape(36.dp), color = Color.Transparent, repeat = true,
         ) { Icon(downIcon, null, tint = Lg.Text, modifier = Modifier.size(28.dp)) }
-    }
-}
-
-@Composable
-private fun LabeledKey(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        IconKey(icon, label, onClick)
-        Spacer(Modifier.height(4.dp))
-        Text(label, color = Lg.Faint, fontSize = 11.sp)
     }
 }
 

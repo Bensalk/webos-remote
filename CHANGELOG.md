@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6
+- Remote screen: the media buttons (rewind, play, pause, stop, forward) now fit on the first screen too
+
 ## 3.5
 - Remote screen fits better: Back, Home and Exit are now visible without scrolling
 - The TV name no longer shows twice on the remote. Connection speed now shows next to "Watching…" at the top
