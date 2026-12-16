@@ -118,47 +118,9 @@ fun RemoteScreen() {
         Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp, vertical = 14.dp),
+            .padding(horizontal = 22.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // TV name / switcher chip
-        val savedTvs = remember { TvManager.savedTvs() }
-        if (savedTvs.size > 1 || state.tvName != null) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .background(Lg.Surface, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Filled.Tv, null, tint = Lg.Accent, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    state.tvName ?: state.host ?: "No TV",
-                    color = Lg.Text,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f),
-                )
-                state.latencyMs?.let { ms ->
-                    Text(
-                        "${ms}ms",
-                        color = if (ms < 100) Lg.Green else if (ms < 300) Lg.Amber else Lg.Red,
-                        fontSize = 11.sp,
-                        modifier = Modifier.padding(end = 6.dp),
-                    )
-                }
-                if (savedTvs.size > 1) {
-                    Icon(
-                        Icons.Filled.ArrowDropDown, "Switch TV",
-                        tint = Lg.Dim,
-                        modifier = Modifier.size(20.dp).clickable { showTvSwitcher = true },
-                    )
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-        }
-
         // Top row: power, numbers, input, sleep, quick settings
         Row(
             Modifier.fillMaxWidth(),
@@ -186,7 +148,7 @@ fun RemoteScreen() {
             }
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(14.dp))
 
         // Volume rocker | mute, mic, guide | channel rocker
         Row(
@@ -229,9 +191,9 @@ fun RemoteScreen() {
             )
         }
 
-        Spacer(Modifier.height(24.dp))
-        DPad(size = 264.dp)
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(14.dp))
+        DPad(size = 236.dp)
+        Spacer(Modifier.height(12.dp))
 
         // Back / Home / Exit
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {

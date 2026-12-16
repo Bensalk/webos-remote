@@ -194,7 +194,8 @@ private fun TopBar(state: TvState, onKeyboard: () -> Unit, onDevices: () -> Unit
     }
     val currentApp = state.apps.firstOrNull { it.id == state.foregroundAppId }?.title
     val subtitle = when (state.conn) {
-        ConnState.CONNECTED -> currentApp?.let { "Watching $it" } ?: "Connected"
+        ConnState.CONNECTED -> (currentApp?.let { "Watching $it" } ?: "Connected") +
+            (state.latencyMs?.let { "  ·  $it ms" } ?: "")
         ConnState.CONNECTING -> "Connecting…"
         ConnState.PAIRING -> "Waiting for Allow on the TV"
         ConnState.FAILED, ConnState.IDLE -> (state.message ?: "Not connected") + " · tap to retry"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.5
+- Remote screen fits better: Back, Home and Exit are now visible without scrolling
+- The TV name no longer shows twice on the remote. Connection speed now shows next to "Watching…" at the top
+
 ## 3.4
 - Light theme: text you type in boxes (like the TV's IP address) is now clearly visible. Colours also switch everywhere straight away when you change the theme
 

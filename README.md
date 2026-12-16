@@ -3,9 +3,14 @@
 A native Android remote control app for LG webOS TVs. Control your TV over Wi-Fi with a full Magic Remote experience — gyroscope pointer, touchpad, media controls, app launcher, live channels, and phone keyboard input.
 
 <p align="center">
-  <img src="assets/screenshot_remote.svg" width="200" alt="Remote screen" />
-  <img src="assets/screenshot_touchpad.svg" width="200" alt="Touchpad screen" />
-  <img src="assets/screenshot_apps.svg" width="200" alt="Apps screen" />
+  <img src="assets/screenshots/remote-dark.jpg" width="200" alt="Remote, dark theme" />
+  <img src="assets/screenshots/remote-light.jpg" width="200" alt="Remote, light theme" />
+  <img src="assets/screenshots/touchpad.jpg" width="200" alt="Touchpad" />
+</p>
+<p align="center">
+  <img src="assets/screenshots/apps.jpg" width="200" alt="Inputs and apps" />
+  <img src="assets/screenshots/quick-apps.jpg" width="200" alt="Media keys and quick apps" />
+  <img src="assets/screenshots/connect.jpg" width="200" alt="Connect your TV" />
 </p>
 
 ## Features
