@@ -20,6 +20,12 @@ A native Android remote control app for LG webOS TVs. Control your TV over Wi-Fi
 - **Wake on LAN** — turn on your TV from standby
 - **Home screen widget** — common buttons right on your Android home screen
 - **Notification remote** — control playback from the notification shade
+- **Open on TV** — share a YouTube or web link from any app and it opens on the TV
+- **Scenes** — one tap runs several actions (input, picture mode, volume…), also from a home-screen shortcut
+- **Scheduled actions** — turn the TV off, on, or run a scene at a set time
+- **Quick Settings tiles** — TV power and mute in your phone's pull-down panel
+- **Quiet during calls** — the TV mutes and pauses when your phone rings
+- **Light, dark or system theme**
 
 ## Download
 
@@ -47,6 +53,10 @@ Works with LG Smart TVs running **webOS** (typically 2016 and newer). Both older
 |---|---|
 | Local network access | Discover and connect to the TV |
 | Sensor (gyroscope) | Magic Remote pointer movement |
+| Notifications (optional) | Remote in the notification bar |
+| Phone state (optional) | Only if you turn on "Quiet the TV during calls" |
+| Alarms & reminders (optional) | Run scheduled actions on time |
+| Run at startup | Set scheduled actions again after the phone restarts |
 
 No internet access required. All communication is local to your home network.
 
