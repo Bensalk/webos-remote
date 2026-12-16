@@ -641,6 +641,51 @@ object TvManager {
         prefs.addRecentApp(appId)
     }
 
+    /**
+     * Opens an app from the bottom app keys. If the TV is off, switches it on first, waits for it
+     * to start, then opens the app. [keyword] finds the app by name on the TV; [fallbackId] is
+     * used when the TV's app list isn't loaded.
+     */
+    fun launchAppKey(keyword: String, fallbackId: String) {
+        scope.launch {
+            val tv = prefs.currentTv()
+            if (tv == null) {
+                say("Choose your TV first")
+                return@launch
+            }
+            var woke = false
+            if (conn?.isOpen != true && !connectNow(tv.host, null)) {
+                if (tv.macs.isEmpty()) {
+                    say("Connect once while the TV is on, then the phone can switch it on.")
+                    return@launch
+                }
+                WakeOnLan.wake(tv.macs, tv.host)
+                say("Switching the TV on…")
+                var ok = false
+                for (i in 0 until 10) {
+                    delay(2_500)
+                    if (connectNow(tv.host, null)) { ok = true; break }
+                }
+                if (!ok) {
+                    say("The TV didn't wake up. Turn on \"Mobile TV On\" in the TV's settings.")
+                    return@launch
+                }
+                woke = true
+                delay(4_000) // let the TV finish starting up
+            }
+            val id = _state.value.apps
+                .firstOrNull { it.title.contains(keyword, ignoreCase = true) }?.id ?: fallbackId
+            val ok = exec { c ->
+                c.request("system.launcher/launch", JSONObject().put("id", id))
+                prefs.addRecentApp(id)
+            }
+            if (!ok && woke) {
+                delay(3_000)
+                exec { c -> c.request("system.launcher/launch", JSONObject().put("id", id)) }
+            }
+        }
+    }
+
     fun switchInput(input: TvInput) = cmd { c ->
         try {
             c.request("tv/switchInput", JSONObject().put("inputId", input.id))

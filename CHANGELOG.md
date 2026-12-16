@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.8
+- New app keys at the bottom of the remote: YouTube, Netflix, Prime, Hotstar and HomeVision. If the TV is off, pressing one switches it on and opens the app
+
 ## 3.7
 - Remote screen: the colour buttons no longer peek in at the bottom. Scroll down to reach them
 

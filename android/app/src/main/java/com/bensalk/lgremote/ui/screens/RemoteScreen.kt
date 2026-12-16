@@ -256,6 +256,39 @@ fun RemoteScreen() {
                 }
             }
         }
+
+        // App keys: always shown, switch the TV on first if it is off (like the Magic Remote).
+        Spacer(Modifier.height(24.dp))
+        Text(
+            "Apps  ·  turns the TV on if needed",
+            color = Lg.Faint,
+            fontSize = 12.sp,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(10.dp))
+        val appKeys = listOf(
+            Triple("YouTube", "youtube", "youtube.leanback.v4"),
+            Triple("Netflix", "netflix", "netflix"),
+            Triple("Prime", "prime", "amazon"),
+            Triple("Hotstar", "hotstar", "hotstar"),
+            Triple("HomeVision", "homevision", "com.bensal.homevision"),
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            appKeys.forEach { (label, keyword, id) ->
+                RemoteKey(
+                    onClick = { TvManager.launchAppKey(keyword, id) },
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    label = label,
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(
+                        label, color = Lg.Text, fontSize = 11.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                        modifier = Modifier.align(Alignment.Center).padding(horizontal = 2.dp),
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(16.dp))
     }
 
