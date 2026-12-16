@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.7
+- Remote screen: the colour buttons no longer peek in at the bottom. Scroll down to reach them
+
 ## 3.6
 - Remote screen: the media buttons (rewind, play, pause, stop, forward) now fit on the first screen too
 

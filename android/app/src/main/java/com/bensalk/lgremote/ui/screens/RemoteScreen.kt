@@ -214,7 +214,7 @@ fun RemoteScreen() {
         }
 
         // Extra gap so the colour keys start just below the screen edge instead of half-showing.
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(48.dp))
 
         // Colour keys
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
