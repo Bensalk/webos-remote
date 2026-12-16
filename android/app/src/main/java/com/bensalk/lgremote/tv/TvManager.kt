@@ -298,6 +298,37 @@ object TvManager {
             JSONObject().put("id", "com.webos.app.browser").put("params", JSONObject().put("target", target)))
     }
 
+    /**
+     * Opens a link shared from another app. YouTube links open in the TV's YouTube app,
+     * everything else in the TV's browser. Connects first if needed. Returns false if the TV
+     * could not be reached.
+     */
+    suspend fun openShared(link: String): Boolean {
+        val host = prefs.currentHost ?: return false
+        if (conn?.isOpen != true && !connectNow(host, null)) return false
+        val ytId = youTubeId(link)
+        return exec { c ->
+            if (ytId != null) {
+                c.request("system.launcher/launch", JSONObject()
+                    .put("id", "youtube.leanback.v4")
+                    .put("params", JSONObject().put("contentTarget", "https://www.youtube.com/tv?v=$ytId")))
+            } else {
+                val target = if (link.startsWith("http://") || link.startsWith("https://")) link else "https://$link"
+                c.request("system.launcher/launch",
+                    JSONObject().put("id", "com.webos.app.browser").put("params", JSONObject().put("target", target)))
+            }
+        }
+    }
+
+    private fun youTubeId(link: String): String? {
+        val patterns = listOf(
+            Regex("""youtu\.be/([A-Za-z0-9_-]{11})"""),
+            Regex("""[?&]v=([A-Za-z0-9_-]{11})"""),
+            Regex("""youtube\.com/(?:shorts|live|embed)/([A-Za-z0-9_-]{11})"""),
+        )
+        return patterns.firstNotNullOfOrNull { it.find(link)?.groupValues?.get(1) }
+    }
+
     // ---------------------------------------------------------------- lists
 
     fun refreshApps() {

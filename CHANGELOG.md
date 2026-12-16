@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.0
+- Open on TV: in YouTube, Chrome or any app, tap Share and choose "Open on TV". YouTube links open in the TV's YouTube app, other links open in the TV's browser
+
 ## 2.9
 - Theme support: choose Dark, Light, or System default (follows your phone's setting) in Settings → Controls
 

@@ -31,6 +31,20 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".extras.ShareActivity"
+            android:exported="true"
+            android:label="Open on TV"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/Theme.LgRemote.Transparent">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".extras.RemoteActionReceiver"
             android:exported="false" />
