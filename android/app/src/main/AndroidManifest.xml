@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
     <uses-feature android:name="android.hardware.sensor.gyroscope" android:required="false" />
 
@@ -62,6 +63,22 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/remote_widget_info" />
         </receiver>
+        <activity
+            android:name=".extras.SceneActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.LgRemote.Transparent" />
+
+        <receiver
+            android:name=".extras.CallReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".extras.ScheduleReceiver"
             android:exported="false" />

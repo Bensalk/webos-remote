@@ -90,13 +90,71 @@ object TvManager {
                 .build()
         }
         try {
-            sm.dynamicShortcuts = listOf(
+            val sceneShortcuts = automation.scenes().take(2).map { sceneShortcut(it) }
+            sm.dynamicShortcuts = sceneShortcuts + listOf(
                 shortcut("mute_tv", "Mute TV", android.R.drawable.ic_lock_silent_mode,
                     "com.bensalk.lgremote.action.MUTE"),
                 shortcut("sleep_30", "Sleep in 30 min", android.R.drawable.ic_lock_power_off,
                     "com.bensalk.lgremote.action.SLEEP_30"),
             )
         } catch (ignored: Exception) { }
+    }
+
+    /** A shortcut that runs [scene] without opening the app. */
+    fun sceneShortcut(scene: Scene): ShortcutInfo {
+        val intent = Intent(appContext, com.bensalk.lgremote.extras.SceneActivity::class.java)
+            .setAction("com.bensalk.lgremote.action.SCENE")
+            .putExtra(com.bensalk.lgremote.extras.SceneActivity.EXTRA_SCENE, scene.id)
+        return ShortcutInfo.Builder(appContext, "scene_${scene.id}")
+            .setShortLabel(scene.name.take(24))
+            .setIcon(Icon.createWithResource(appContext, R.drawable.ic_play))
+            .setIntent(intent)
+            .build()
+    }
+
+    /** Asks the launcher to put a shortcut for [scene] on the home screen. */
+    fun pinScene(scene: Scene) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            say("Your phone's Android version can't add shortcuts. Long-press the app icon instead.")
+            return
+        }
+        val sm = appContext.getSystemService(ShortcutManager::class.java) ?: return
+        if (!sm.isRequestPinShortcutSupported) {
+            say("Your home screen doesn't allow adding shortcuts")
+            return
+        }
+        sm.requestPinShortcut(sceneShortcut(scene), null)
+    }
+
+    /** Runs a scene outside the app (home-screen shortcut) and reports the result. */
+    fun runSceneInBackground(scene: Scene, report: (Boolean) -> Unit) {
+        scope.launch { report(runScene(scene)) }
+    }
+
+    // ---------------------------------------------------------------- calls
+
+    /** Phone started ringing or a call began: mute the TV and pause, if the TV is on. */
+    suspend fun callStarted() {
+        val host = prefs.currentHost ?: return
+        if (conn?.isOpen != true && !connectNow(host, null)) return
+        delay(300)
+        if (_state.value.muted) return // already muted by the user: leave it alone
+        if (exec { c -> c.request("audio/setMute", JSONObject().put("mute", true)) }) {
+            _state.update { it.copy(muted = true) }
+            prefs.quietedForCall = true
+            exec { c -> if (!c.button("PAUSE")) fallback(c, "PAUSE") }
+        }
+    }
+
+    /** Call ended: bring the sound back and resume, only if we were the ones who muted. */
+    suspend fun callEnded() {
+        if (!prefs.quietedForCall) return
+        prefs.quietedForCall = false
+        val host = prefs.currentHost ?: return
+        if (conn?.isOpen != true && !connectNow(host, null)) return
+        exec { c -> c.request("audio/setMute", JSONObject().put("mute", false)) }
+        _state.update { it.copy(muted = false) }
+        exec { c -> if (!c.button("PLAY")) fallback(c, "PLAY") }
     }
 
     fun savedTvs(): List<SavedTv> = prefs.tvs()

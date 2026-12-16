@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2
+- Scene shortcuts: tap the house icon next to a scene to put it on your home screen. Your first two scenes also show when you long-press the app icon
+- Quiet the TV during calls: the TV mutes and pauses when your phone rings, and comes back after the call. Turn it on in Settings → Controls
+
 ## 3.1
 - Scenes: one tap runs several actions, like switching input, picture mode and volume together. Find them in the ⋮ menu → Scenes & schedules
 - Scheduled actions: turn the TV off, on, or run a scene at a set time on chosen days

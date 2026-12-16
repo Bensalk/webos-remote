@@ -21,6 +21,7 @@ data class UiSettings(
     val pinnedApps: List<String> = DEFAULT_PINNED,
     val keepScreenOn: Boolean = false,
     val landscapeTouchpad: Boolean = false,
+    val quietOnCalls: Boolean = false,
     val theme: AppTheme = AppTheme.System,
 ) {
     companion object {
@@ -77,6 +78,11 @@ class Prefs(context: Context) {
         }
         sp.edit().putString("tvs", array.toString()).apply()
     }
+
+    /** True while the TV is muted because of a phone call. */
+    var quietedForCall: Boolean
+        get() = sp.getBoolean("quietedForCall", false)
+        set(value) = sp.edit().putBoolean("quietedForCall", value).apply()
 
     var currentHost: String?
         get() = sp.getString("current", null)
@@ -144,6 +150,7 @@ class Prefs(context: Context) {
             ?: UiSettings.DEFAULT_PINNED,
         keepScreenOn = sp.getBoolean("keepScreenOn", false),
         landscapeTouchpad = sp.getBoolean("landscapeTouchpad", false),
+        quietOnCalls = sp.getBoolean("quietOnCalls", false),
         theme = sp.getString("theme", null)?.let { runCatching { AppTheme.valueOf(it) }.getOrNull() } ?: AppTheme.System,
     )
 
@@ -156,6 +163,7 @@ class Prefs(context: Context) {
             .putString("pinned", s.pinnedApps.joinToString("\n"))
             .putBoolean("keepScreenOn", s.keepScreenOn)
             .putBoolean("landscapeTouchpad", s.landscapeTouchpad)
+            .putBoolean("quietOnCalls", s.quietOnCalls)
             .putString("theme", s.theme.name)
             .apply()
     }

@@ -64,6 +64,10 @@ fun SettingsScreen(onBack: () -> Unit, onAddTv: () -> Unit) {
     var tvListVersion by remember { mutableIntStateOf(0) }
     val tvs = remember(tvListVersion, state.host, state.conn) { TvManager.savedTvs() }
 
+    val phonePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        TvManager.updateSettings { it.copy(quietOnCalls = granted) }
+    }
+
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         TvManager.updateSettings { it.copy(notificationRemote = granted) }
     }
@@ -162,6 +166,21 @@ fun SettingsScreen(onBack: () -> Unit, onAddTv: () -> Unit) {
             "Rotate the touchpad tab to landscape for a wider surface.",
             settings.landscapeTouchpad,
         ) { on -> TvManager.updateSettings { it.copy(landscapeTouchpad = on) } }
+
+        Toggle(
+            "Quiet the TV during calls",
+            "Mutes the TV and pauses videos when your phone rings. The sound comes back after the call.",
+            settings.quietOnCalls,
+        ) { on ->
+            val allowed = androidx.core.content.ContextCompat.checkSelfPermission(
+                context, Manifest.permission.READ_PHONE_STATE,
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (on && !allowed) {
+                phonePermission.launch(Manifest.permission.READ_PHONE_STATE)
+            } else {
+                TvManager.updateSettings { it.copy(quietOnCalls = on) }
+            }
+        }
 
         Text("Pointer speed", color = Lg.Text, fontSize = 15.sp, modifier = Modifier.padding(top = 14.dp))
         Slider(

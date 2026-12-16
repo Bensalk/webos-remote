@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -84,6 +85,7 @@ fun AutomationScreen(onBack: () -> Unit) {
             onSave = { saved ->
                 val list = scenes.filterNot { it.id == saved.id } + saved
                 store.saveScenes(list.sortedBy { it.name.lowercase() })
+                TvManager.registerShortcuts()
                 editingScene = null
                 version++
             },
@@ -105,7 +107,7 @@ fun AutomationScreen(onBack: () -> Unit) {
 
         Heading("Scenes")
         Text(
-            "One tap runs several actions, like \"Movie night\": HDMI 2, Cinema mode, volume 15.",
+            "One tap runs several actions, like \"Movie night\": HDMI 2, Cinema mode, volume 15. Tap the house icon to add one to your home screen.",
             color = Lg.Dim, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp),
         )
         scenes.forEach { scene ->
@@ -120,6 +122,9 @@ fun AutomationScreen(onBack: () -> Unit) {
                 IconButton(onClick = { TvManager.playScene(scene) }) {
                     Icon(Icons.Filled.PlayArrow, "Run ${scene.name}", tint = Lg.Accent)
                 }
+                IconButton(onClick = { TvManager.pinScene(scene) }) {
+                    Icon(Icons.Filled.Home, "Add ${scene.name} to home screen", tint = Lg.Dim)
+                }
                 IconButton(onClick = { editingScene = scene }) {
                     Icon(Icons.Filled.Edit, "Edit ${scene.name}", tint = Lg.Dim)
                 }
@@ -128,6 +133,7 @@ fun AutomationScreen(onBack: () -> Unit) {
                     // Scheduled actions that used this scene go too.
                     store.schedules().filter { it.sceneId == scene.id }.forEach { Scheduler.cancel(context, it.id) }
                     store.saveSchedules(store.schedules().filterNot { it.sceneId == scene.id })
+                    TvManager.registerShortcuts()
                     version++
                 }) { Icon(Icons.Filled.Delete, "Delete ${scene.name}", tint = Lg.Dim) }
             }
