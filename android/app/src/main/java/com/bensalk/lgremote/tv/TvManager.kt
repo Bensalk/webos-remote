@@ -232,7 +232,7 @@ object TvManager {
         _state.value = TvState(conn = ConnState.CONNECTING, host = host, tvName = displayName)
 
         val connection = TvConnection(Http.socketClient, host)
-        try {
+        return try {
             val key = connection.connect(saved?.clientKey) {
                 _state.update { it.copy(conn = ConnState.PAIRING) }
             }
