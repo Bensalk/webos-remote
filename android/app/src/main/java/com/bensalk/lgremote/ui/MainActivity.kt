@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         TvManager.init(this)
+        com.bensalk.lgremote.extras.Scheduler.rescheduleAll(this)
         handleShortcutIntent(intent)
         setContent {
             LgTheme { AppRoot() }

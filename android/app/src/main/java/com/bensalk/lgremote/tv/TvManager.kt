@@ -7,7 +7,9 @@ import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.os.Build
 import com.bensalk.lgremote.R
+import com.bensalk.lgremote.data.AutomationStore
 import com.bensalk.lgremote.data.Prefs
+import com.bensalk.lgremote.data.Scene
 import com.bensalk.lgremote.data.SavedTv
 import com.bensalk.lgremote.data.UiSettings
 import com.bensalk.lgremote.extras.RemoteNotification
@@ -327,6 +329,75 @@ object TvManager {
             Regex("""youtube\.com/(?:shorts|live|embed)/([A-Za-z0-9_-]{11})"""),
         )
         return patterns.firstNotNullOfOrNull { it.find(link)?.groupValues?.get(1) }
+    }
+
+    // ---------------------------------------------------------------- scenes
+
+    val automation: AutomationStore get() = AutomationStore(appContext)
+
+    /** Runs a scene from the app and reports the result. */
+    fun playScene(scene: Scene) {
+        scope.launch {
+            say("Running \"${scene.name}\"…")
+            say(if (runScene(scene)) "\"${scene.name}\" done" else "\"${scene.name}\" couldn't finish. Is the TV on?")
+        }
+    }
+
+    /** Runs every step of [scene] in order. Wakes the TV first if the scene starts with "Turn TV on". */
+    suspend fun runScene(scene: Scene): Boolean {
+        val tv = prefs.currentTv() ?: return false
+        if (conn?.isOpen != true) {
+            var ok = connectNow(tv.host, null)
+            if (!ok && scene.steps.any { it.type == "power_on" } && tv.macs.isNotEmpty()) {
+                WakeOnLan.wake(tv.macs, tv.host)
+                for (i in 0 until 10) {
+                    delay(2_500)
+                    if (connectNow(tv.host, null)) { ok = true; break }
+                }
+                if (ok) delay(3_000) // let the TV finish starting up
+            }
+            if (!ok) return false
+        }
+        var allOk = true
+        for (step in scene.steps) {
+            if (step.type == "power_on") continue
+            val ok = exec { c -> runStep(c, step.type, step.value) }
+            if (!ok) allOk = false
+            delay(1_200)
+        }
+        return allOk
+    }
+
+    private suspend fun runStep(c: TvConnection, type: String, value: String) {
+        when (type) {
+            "app" -> c.request("system.launcher/launch", JSONObject().put("id", value))
+            "input" -> try {
+                c.request("tv/switchInput", JSONObject().put("inputId", value))
+            } catch (e: TvCommandException) {
+                val app = _state.value.inputs.firstOrNull { it.id == value }?.appId ?: throw e
+                c.request("system.launcher/launch", JSONObject().put("id", app))
+            }
+            "picture" -> c.request(
+                "com.webos.settingsservice/setSystemSettings",
+                JSONObject().put("category", "picture").put("settings", JSONObject().put("pictureMode", value)),
+            )
+            "volume" -> c.request("audio/setVolume", JSONObject().put("volume", value.toIntOrNull() ?: 10))
+            "sound" -> c.request("audio/setSoundOutput", JSONObject().put("output", value))
+            "mute" -> c.request("audio/setMute", JSONObject().put("mute", true))
+            "unmute" -> c.request("audio/setMute", JSONObject().put("mute", false))
+        }
+    }
+
+    /** Scheduled "turn off": connects if needed, then turns the TV off. Does nothing if it's already off. */
+    suspend fun scheduledPowerOff() {
+        val host = prefs.currentHost ?: return
+        if (conn?.isOpen == true || connectNow(host, null)) exec { c -> c.request("system/turnOff") }
+    }
+
+    /** Scheduled "turn on": sends the wake-up signal. */
+    suspend fun scheduledPowerOn() {
+        val tv = prefs.currentTv() ?: return
+        if (tv.macs.isNotEmpty()) WakeOnLan.wake(tv.macs, tv.host)
     }
 
     // ---------------------------------------------------------------- lists

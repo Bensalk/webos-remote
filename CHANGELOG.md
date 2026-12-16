@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1
+- Scenes: one tap runs several actions, like switching input, picture mode and volume together. Find them in the ⋮ menu → Scenes & schedules
+- Scheduled actions: turn the TV off, on, or run a scene at a set time on chosen days
+- Quick Settings tiles: add "TV Power" and "TV Mute" to your phone's pull-down panel
+
 ## 3.0
 - Open on TV: in YouTube, Chrome or any app, tap Share and choose "Open on TV". YouTube links open in the TV's YouTube app, other links open in the TV's browser
 

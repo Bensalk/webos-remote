@@ -56,6 +56,7 @@ import com.bensalk.lgremote.tv.TvManager
 import com.bensalk.lgremote.tv.TvState
 import com.bensalk.lgremote.ui.components.LocalHaptics
 import com.bensalk.lgremote.ui.screens.AppsScreen
+import com.bensalk.lgremote.ui.screens.AutomationScreen
 import com.bensalk.lgremote.ui.screens.ChannelsScreen
 import com.bensalk.lgremote.ui.screens.ConnectScreen
 import com.bensalk.lgremote.ui.screens.KeyboardSheet
@@ -77,6 +78,7 @@ fun AppRoot() {
     val settings by TvManager.settings.collectAsState()
     var showConnect by rememberSaveable { mutableStateOf(TvManager.savedTvs().isEmpty()) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showAutomation by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(state.conn) {
         if (state.conn == ConnState.CONNECTED) showConnect = false
@@ -99,10 +101,15 @@ fun AppRoot() {
                     },
                 )
             }
+            showAutomation -> {
+                BackHandler { showAutomation = false }
+                AutomationScreen(onBack = { showAutomation = false })
+            }
             else -> MainScaffold(
                 state = state,
                 onDevices = { showConnect = true },
                 onSettings = { showSettings = true },
+                onAutomation = { showAutomation = true },
             )
         }
 
@@ -122,7 +129,7 @@ fun AppRoot() {
 }
 
 @Composable
-private fun MainScaffold(state: TvState, onDevices: () -> Unit, onSettings: () -> Unit) {
+private fun MainScaffold(state: TvState, onDevices: () -> Unit, onSettings: () -> Unit, onAutomation: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.REMOTE) }
     var showKeyboard by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -140,6 +147,7 @@ private fun MainScaffold(state: TvState, onDevices: () -> Unit, onSettings: () -
                 onKeyboard = { showKeyboard = true },
                 onDevices = onDevices,
                 onSettings = onSettings,
+                onAutomation = onAutomation,
             )
         },
         bottomBar = {
@@ -176,7 +184,7 @@ private fun MainScaffold(state: TvState, onDevices: () -> Unit, onSettings: () -
 }
 
 @Composable
-private fun TopBar(state: TvState, onKeyboard: () -> Unit, onDevices: () -> Unit, onSettings: () -> Unit) {
+private fun TopBar(state: TvState, onKeyboard: () -> Unit, onDevices: () -> Unit, onSettings: () -> Unit, onAutomation: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val dotColor = when (state.conn) {
         ConnState.CONNECTED -> Lg.Green
@@ -223,6 +231,10 @@ private fun TopBar(state: TvState, onKeyboard: () -> Unit, onDevices: () -> Unit
         Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "More", tint = Lg.Text) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text("Scenes & schedules") }, onClick = {
+                    menu = false
+                    onAutomation()
+                })
                 DropdownMenuItem(text = { Text("Switch TV on") }, onClick = {
                     menu = false
                     TvManager.powerOn()

@@ -160,3 +160,91 @@ class Prefs(context: Context) {
             .apply()
     }
 }
+
+// ── Scenes and scheduled actions ─────────────────────────────────────────────
+
+/** One step of a scene. [type]: power_on, app, input, picture, volume, sound, mute, unmute. */
+data class SceneStep(val type: String, val value: String = "", val label: String)
+
+data class Scene(val id: String, val name: String, val steps: List<SceneStep>)
+
+/**
+ * A scheduled action. [days] uses Calendar.DAY_OF_WEEK (1 = Sunday … 7 = Saturday); empty = every day.
+ * [action]: off, on, scene (with [sceneId]).
+ */
+data class Schedule(
+    val id: String,
+    val hour: Int,
+    val minute: Int,
+    val days: Set<Int>,
+    val action: String,
+    val sceneId: String? = null,
+    val enabled: Boolean = true,
+)
+
+class AutomationStore(context: Context) {
+    private val sp = context.getSharedPreferences("lgremote", Context.MODE_PRIVATE)
+
+    fun scenes(): List<Scene> = try {
+        val a = JSONArray(sp.getString("scenes", "[]"))
+        (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { o ->
+            val s = o.optJSONArray("steps") ?: JSONArray()
+            Scene(
+                id = o.optString("id"),
+                name = o.optString("name"),
+                steps = (0 until s.length()).mapNotNull { s.optJSONObject(it) }.map { st ->
+                    SceneStep(st.optString("type"), st.optString("value"), st.optString("label"))
+                },
+            )
+        }
+    } catch (ignored: Exception) {
+        emptyList()
+    }
+
+    fun saveScenes(list: List<Scene>) {
+        val a = JSONArray()
+        list.forEach { sc ->
+            val steps = JSONArray()
+            sc.steps.forEach { st ->
+                steps.put(JSONObject().put("type", st.type).put("value", st.value).put("label", st.label))
+            }
+            a.put(JSONObject().put("id", sc.id).put("name", sc.name).put("steps", steps))
+        }
+        sp.edit().putString("scenes", a.toString()).apply()
+    }
+
+    fun schedules(): List<Schedule> = try {
+        val a = JSONArray(sp.getString("schedules", "[]"))
+        (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { o ->
+            val d = o.optJSONArray("days") ?: JSONArray()
+            Schedule(
+                id = o.optString("id"),
+                hour = o.optInt("hour"),
+                minute = o.optInt("minute"),
+                days = (0 until d.length()).map { d.optInt(it) }.toSet(),
+                action = o.optString("action"),
+                sceneId = o.optString("sceneId").ifBlank { null },
+                enabled = o.optBoolean("enabled", true),
+            )
+        }
+    } catch (ignored: Exception) {
+        emptyList()
+    }
+
+    fun saveSchedules(list: List<Schedule>) {
+        val a = JSONArray()
+        list.forEach { s ->
+            a.put(
+                JSONObject()
+                    .put("id", s.id)
+                    .put("hour", s.hour)
+                    .put("minute", s.minute)
+                    .put("days", JSONArray(s.days.toList()))
+                    .put("action", s.action)
+                    .put("sceneId", s.sceneId ?: "")
+                    .put("enabled", s.enabled),
+            )
+        }
+        sp.edit().putString("schedules", a.toString()).apply()
+    }
+}
