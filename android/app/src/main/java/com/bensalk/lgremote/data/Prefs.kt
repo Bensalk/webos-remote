@@ -9,6 +9,8 @@ data class SavedTv(
     val name: String,
     val clientKey: String?,
     val macs: List<String>,
+    /** The TV's permanent ID, used to find it again if its address changes. */
+    val uuid: String? = null,
 )
 
 enum class AppTheme { System, Dark, Light }
@@ -46,6 +48,7 @@ class Prefs(context: Context) {
                     name = o.optString("name").ifBlank { o.optString("host") },
                     clientKey = o.optString("key").ifBlank { null },
                     macs = if (macs == null) emptyList() else (0 until macs.length()).map { macs.optString(it) },
+                    uuid = o.optString("uuid").ifBlank { null },
                 )
             }.filter { it.host.isNotBlank() }
         } catch (ignored: Exception) {
@@ -65,6 +68,14 @@ class Prefs(context: Context) {
         if (currentHost == host) currentHost = tvs().firstOrNull()?.host
     }
 
+    /** The TV got a new address from the router: keep everything, change the address. */
+    fun moveTv(oldHost: String, newHost: String) {
+        val list = tvs()
+        val tv = list.firstOrNull { it.host == oldHost } ?: return
+        writeTvs(list.filterNot { it.host == oldHost || it.host == newHost } + tv.copy(host = newHost))
+        if (currentHost == oldHost) currentHost = newHost
+    }
+
     private fun writeTvs(list: List<SavedTv>) {
         val array = JSONArray()
         list.forEach { tv ->
@@ -73,7 +84,8 @@ class Prefs(context: Context) {
                     .put("host", tv.host)
                     .put("name", tv.name)
                     .put("key", tv.clientKey ?: "")
-                    .put("macs", JSONArray(tv.macs)),
+                    .put("macs", JSONArray(tv.macs))
+                    .put("uuid", tv.uuid ?: ""),
             )
         }
         sp.edit().putString("tvs", array.toString()).apply()

@@ -72,8 +72,14 @@ object TvDiscovery {
                             }
                         }
                         headers["location"]?.let { locations[host] = it }
-                        if (!found.containsKey(host) || dlnaName != null) {
-                            found[host] = FoundTv(host, dlnaName?.takeIf { it.isNotBlank() } ?: "LG TV")
+                        val uuid = headers["usn"]?.let { Regex("uuid:([^:]+)").find(it)?.groupValues?.get(1) }
+                        val previous = found[host]
+                        if (previous == null || dlnaName != null || (previous.uuid == null && uuid != null)) {
+                            found[host] = FoundTv(
+                                host,
+                                dlnaName?.takeIf { it.isNotBlank() } ?: previous?.name ?: "LG TV",
+                                uuid ?: previous?.uuid,
+                            )
                         }
                     }
                 }

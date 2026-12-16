@@ -45,7 +45,8 @@ data class TvState(
     val connected: Boolean get() = conn == ConnState.CONNECTED
 }
 
-data class FoundTv(val host: String, val name: String)
+/** [uuid] is the TV's permanent ID from the network search; it stays the same when the TV's address changes. */
+data class FoundTv(val host: String, val name: String, val uuid: String? = null)
 
 /** The TV answered, but refused or could not do what was asked. */
 class TvCommandException(message: String) : Exception(message)

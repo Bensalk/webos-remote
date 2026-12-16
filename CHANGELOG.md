@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.3
+- If your router gives the TV a new address, the app now finds the TV again by itself. No need to remove and add the TV again
+
 ## 3.2
 - Scene shortcuts: tap the house icon next to a scene to put it on your home screen. Your first two scenes also show when you long-press the app icon
 - Quiet the TV during calls: the TV mutes and pauses when your phone rings, and comes back after the call. Turn it on in Settings → Controls

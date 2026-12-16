@@ -190,7 +190,39 @@ object TvManager {
     }
 
     private suspend fun connectNow(host: String, name: String?): Boolean = connectMutex.withLock {
-        conn?.let { if (it.isOpen && it.host == host) return@withLock true }
+        if (tryConnect(host, name)) return@withLock true
+        // The router may have given the TV a new address. Look for it on the Wi-Fi.
+        val newHost = findMovedTv(host) ?: return@withLock false
+        prefs.moveTv(host, newHost)
+        tryConnect(newHost, name)
+    }
+
+    /** Searches the Wi-Fi for a saved TV that answers at a different address. Returns that address. */
+    private suspend fun findMovedTv(oldHost: String): String? {
+        val saved = prefs.tv(oldHost) ?: return null
+        if (saved.clientKey == null) return null // never paired: nothing to move
+        val found = try { TvDiscovery.discover(appContext) } catch (ignored: Exception) { emptyList() }
+        val otherSaved = prefs.tvs().map { it.host }.toSet() - oldHost
+        val match = if (saved.uuid != null) {
+            found.firstOrNull { it.uuid == saved.uuid }
+        } else {
+            // TVs saved before IDs were recorded: only safe when there's no doubt which TV it is.
+            found.filter { it.host !in otherSaved }.singleOrNull()?.takeIf { prefs.tvs().size == 1 }
+        }
+        return match?.host?.takeIf { it != oldHost }
+    }
+
+    /** Records the TV's permanent ID the first time we're connected to it. */
+    private suspend fun rememberTvId(host: String) {
+        val saved = prefs.tv(host) ?: return
+        if (saved.uuid != null) return
+        val found = try { TvDiscovery.discover(appContext) } catch (ignored: Exception) { return }
+        val uuid = found.firstOrNull { it.host == host }?.uuid ?: return
+        prefs.tv(host)?.let { prefs.saveTv(it.copy(uuid = uuid)) }
+    }
+
+    private suspend fun tryConnect(host: String, name: String?): Boolean {
+        conn?.let { if (it.isOpen && it.host == host) return true }
         conn?.close()
         conn = null
 
@@ -207,7 +239,7 @@ object TvManager {
             connection.onClosed = { onDropped(connection) }
             conn = connection
             val isNew = saved?.clientKey == null  // first time pairing this TV
-            prefs.saveTv(SavedTv(host, displayName, key, saved?.macs ?: emptyList()))
+            prefs.saveTv(SavedTv(host, displayName, key, saved?.macs ?: emptyList(), saved?.uuid))
             _state.update {
                 it.copy(
                     conn = ConnState.CONNECTED,
@@ -216,6 +248,7 @@ object TvManager {
                 )
             }
             scope.launch { afterConnect(connection) }
+            scope.launch { rememberTvId(host) }
             true
         } catch (e: Exception) {
             connection.close()
